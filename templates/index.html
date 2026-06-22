@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - Predict Tomorrow's Viral Trends Today</title>
+    <meta name="description" content="AI-powered growth marketing platform that predicts future viral trends before they become mainstream. Scan discussions, run predictions, and generate content.">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    
+    <!-- Ambient Moving Background Blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Floating Navigation Bar -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            {% if session.get('user_id') %}
+            <ul class="nav-links">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="/dashboard">Hub</a></li>
+                <li><a href="/monitor">Trend Scout</a></li>
+                <li><a href="/predictor">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content">Copywriter</a></li>
+            </ul>
+            <div class="user-profile-nav" style="display:flex; align-items:center; gap:16px;">
+                <span class="user-badge" style="background:rgba(255,255,255,0.6); border:1px solid var(--glass-border); padding:8px 16px; border-radius:50px; font-size:0.9rem; font-weight:600; display:flex; align-items:center; gap:8px; color:var(--text-main);"><i class="fa-solid fa-user-astronaut"></i> {{ session.get('username') }}</span>
+                <a href="/logout" class="logout-btn" style="color:var(--danger); text-decoration:none; font-size:0.9rem; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:50px; transition:var(--transition-smooth);"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+            {% else %}
+            <ul class="nav-links">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="/login">Login</a></li>
+                <li><a href="/signup">Sign Up</a></li>
+            </ul>
+            <div>
+                <a href="/login" class="btn btn-primary">Launch App</a>
+            </div>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-sparkles"></i> Next-Gen Marketing Intelligence
+                </div>
+                <h1 class="hero-title">Predict Tomorrow's<br><span>Viral Trends</span> Today</h1>
+                <p class="hero-subtitle">
+                    TrendPulse AI leverages advanced agentic AI networks, machine learning regression, and deep sentiment intelligence to scan discussions and forecast mainstream trends before they spark.
+                </p>
+                <div class="hero-cta">
+                    <a href="/dashboard" class="btn btn-primary">
+                        Get Started <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#features" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+            
+            <!-- Floating Animated Glass Orb Visual -->
+            <div class="hero-visual">
+                <div class="orb-container">
+                    <div class="orb-ring"></div>
+                    <div class="orb-ring-2"></div>
+                    <div class="orb"></div>
+                    <div class="orb-floating-node node-1" title="Scouting Agent">
+                        <i class="fa-solid fa-magnifying-glass text-primary"></i>
+                    </div>
+                    <div class="orb-floating-node node-2" title="Sentiment Agent">
+                        <i class="fa-solid fa-heart-pulse text-secondary"></i>
+                    </div>
+                    <div class="orb-floating-node node-3" title="Forecast Agent">
+                        <i class="fa-solid fa-chart-line text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Showcase Section -->
+        <section id="features" class="features-section">
+            <div class="section-header">
+                <h2>Platform Capabilities</h2>
+                <p>Equipped with predictive ML models and autonomous AI agents designed to supercharge growth strategies.</p>
+            </div>
+            
+            <div class="feature-grid">
+                <!-- Card 1 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+                    <h3>AI Trend Monitoring</h3>
+                    <p>Collects and aggregates conversations across Reddit, YouTube, news articles, and blogs to locate raw indicators.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                    <h3>Viral Score Prediction</h3>
+                    <p>Calculates the probability of a topic going viral using a scikit-learn Random Forest model analyzing growth, sentiment, and volume.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+                    <h3>Sentiment Intelligence</h3>
+                    <p>Uses NLTK VADER and Groq LLM prompts to isolate public opinion percentages and generate natural language summaries.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                    <h3>AI Content Generator</h3>
+                    <p>Instantly drafts highly relevant blog briefs, viral YouTube video hooks, professional LinkedIn drafts, and campaign briefs.</p>
+                </div>
+                <!-- Card 5 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Competitor Tracking</h3>
+                    <p>Scans competitor names, scores their performance, compiles topics, and outputs AI-driven growth countermeasures.</p>
+                </div>
+                <!-- Card 6 -->
+                <div class="glass-card feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <h3>Trend Forecasting</h3>
+                    <p>Projects growth trajectories over a 12-month horizon using regression analytics to predict peak dates and lifetimes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Workflow Timeline Section -->
+        <section class="workflow-section">
+            <div class="section-header">
+                <h2>Trend Prediction Workflow</h2>
+                <p>How the platform collects data, computes analytics, and compiles marketing campaigns.</p>
+            </div>
+            
+            <div class="workflow-steps">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h4>Scout Mentions</h4>
+                    <p style="font-size:0.85rem; padding: 0 10px;">Scout Agents pull real-time telemetries and volumes from digital platforms.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h4>Analyze Sentiment</h4>
+                    <p style="font-size:0.85rem; padding: 0 10px;">Sentiment Agents classify opinions and write natural explanations with Groq.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h4>Run Forecasting</h4>
+                    <p style="font-size:0.85rem; padding: 0 10px;">Forecaster Agents fit polynomial regressions to predict peaks and lifetimes.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">4</div>
+                    <h4>Broadcast Alerts</h4>
+                    <p style="font-size:0.85rem; padding: 0 10px;">Alert Agents identify opportunities scoring &gt;90% and trigger push feeds.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">5</div>
+                    <h4>Draft Campaigns</h4>
+                    <p style="font-size:0.85rem; padding: 0 10px;">Content Agents write copy and blog topics to launch instant social responses.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+</body>
+</html>

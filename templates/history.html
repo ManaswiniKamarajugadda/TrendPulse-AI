@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - Scout History</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: var(--transition-smooth);
+        }
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .history-table-card {
+            overflow-x: auto;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .history-table th, .history-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.95rem;
+        }
+        .history-table th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+        .history-table tr:hover td {
+            background: rgba(255,255,255,0.3);
+        }
+        .analyze-history-btn {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .analyze-history-btn:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body id="history-page">
+
+    <!-- Ambient Background blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard">Hub</a></li>
+                <li><a href="/monitor">Trend Scout</a></li>
+                <li><a href="/predictor">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content">Copywriter</a></li>
+                <li><a href="/alerts">Alerts</a></li>
+                <li><a href="/history" class="active">History</a></li>
+            </ul>
+            <div class="user-profile-nav">
+                <span class="user-badge"><i class="fa-solid fa-user-astronaut"></i> {{ username }}</span>
+                <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="glass-card" style="margin-bottom: 40px;">
+            <h2><i class="fa-solid fa-clock-rotate-left text-primary"></i> Scout Database History</h2>
+            <p style="margin-bottom: 24px;">Browse and search historical trend records compiled by agent scouting pipelines. Click on any record to view details or generate fresh marketing copy.</p>
+            
+            <!-- Filter search bar -->
+            <div class="filter-bar">
+                <div style="flex:1; position:relative;">
+                    <input type="text" id="history-search-input" class="form-control" placeholder="Search keywords or topics..." style="padding-left:45px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:18px; top:15px; color:var(--text-muted);"></i>
+                </div>
+                <div>
+                    <select id="history-category-filter" class="form-control" style="width: 180px;">
+                        <option value="ALL">All Categories</option>
+                        <option value="AI">AI</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Fashion">Fashion</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Entertainment">Entertainment</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Database table -->
+            <div class="history-table-card">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Keyword Topic</th>
+                            <th>Category</th>
+                            <th>Platform Source</th>
+                            <th>Growth Rate</th>
+                            <th>Viral Score</th>
+                            <th>Forecast Peak</th>
+                            <th>Timestamp</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-list-tbody">
+                        <tr>
+                            <td colspan="8" style="text-align:center; padding: 40px; color:var(--text-muted);">
+                                Loading historical database records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+    <!-- Link frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

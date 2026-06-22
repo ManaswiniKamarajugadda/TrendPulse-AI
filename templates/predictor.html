@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - Custom Virality Predictor</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: var(--transition-smooth);
+        }
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body id="predictor-page">
+
+    <!-- Ambient Background blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard">Hub</a></li>
+                <li><a href="/monitor">Trend Scout</a></li>
+                <li><a href="/predictor" class="active">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content">Copywriter</a></li>
+                <li><a href="/alerts">Alerts</a></li>
+                <li><a href="/history">History</a></li>
+            </ul>
+            <div class="user-profile-nav">
+                <span class="user-badge"><i class="fa-solid fa-user-astronaut"></i> {{ username }}</span>
+                <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="glass-card" style="margin-bottom: 40px;">
+            <h2><i class="fa-solid fa-calculator text-primary"></i> Custom Prediction Engine</h2>
+            <p style="margin-bottom:24px;">Test custom metrics directly against the Random Forest Regressor model to simulate keyword virality potential and threshold classifications.</p>
+            
+            <form id="viral-predictor-form">
+                <div class="monitor-form-grid">
+                    <div class="form-group" style="grid-column: span 2; display: flex; flex-direction: column; gap: 8px;">
+                        <label for="load-scouted-trend-select" style="font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-database text-primary"></i> Load Scouted Trend Context</label>
+                        <select id="load-scouted-trend-select" class="form-control" style="background: rgba(255, 255, 255, 0.55);">
+                            <option value="">-- Select a scouted trend from database to auto-populate metrics --</option>
+                        </select>
+                    </div>
+
+                    <!-- Realtime & Comparison settings bar -->
+                    <div class="form-group" style="grid-column: span 2; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.25); padding: 12px 20px; border-radius: 12px; border: 1px solid var(--glass-border); flex-wrap: wrap; gap: 12px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" id="realtime-mode-checkbox" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary);">
+                            <label for="realtime-mode-checkbox" style="margin-bottom: 0; font-weight: 600; cursor: pointer; color: var(--text-main);"><i class="fa-solid fa-bolt text-warning"></i> Real-time Auto-Prediction</label>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" id="comparison-mode-checkbox" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--secondary);">
+                            <label for="comparison-mode-checkbox" style="margin-bottom: 0; font-weight: 600; cursor: pointer; color: var(--text-main);"><i class="fa-solid fa-columns text-secondary"></i> Compare A/B Scenarios</label>
+                        </div>
+                    </div>
+
+                    <!-- Scenario switcher tabs -->
+                    <div id="scenario-tabs-row" style="grid-column: span 2; display: none; gap: 10px; margin-bottom: 5px;">
+                        <button type="button" id="tab-scenario-a" class="btn btn-primary" style="flex: 1; padding: 10px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; box-shadow: none;">Scenario A (Active)</button>
+                        <button type="button" id="tab-scenario-b" class="btn btn-secondary" style="flex: 1; padding: 10px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; box-shadow: none;">Scenario B</button>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="pred-growth" style="margin-bottom: 0;">Search Growth (%)</label>
+                            <span id="pred-growth-val" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">245%</span>
+                        </div>
+                        <input type="number" id="pred-growth" class="form-control" min="0" max="1000" value="245" required style="margin-bottom: 8px;">
+                        <input type="range" id="pred-growth-range" min="0" max="1000" value="245" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="pred-eng" style="margin-bottom: 0;">Engagement Rate (%)</label>
+                            <span id="pred-eng-val" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">8.5%</span>
+                        </div>
+                        <input type="number" id="pred-eng" class="form-control" step="0.1" min="0" max="50" value="8.5" required style="margin-bottom: 8px;">
+                        <input type="range" id="pred-eng-range" min="0" max="50" step="0.1" value="8.5" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="pred-senti" style="margin-bottom: 0;">Sentiment Compound (-1.0 to 1.0)</label>
+                            <span id="pred-senti-val" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">0.76</span>
+                        </div>
+                        <input type="number" id="pred-senti" class="form-control" step="0.01" min="-1" max="1" value="0.76" required style="margin-bottom: 8px;">
+                        <input type="range" id="pred-senti-range" min="-1" max="1" step="0.01" value="0.76" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="pred-vol" style="margin-bottom: 0;">Discussion Volume (Counts)</label>
+                            <span id="pred-vol-val" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">1200</span>
+                        </div>
+                        <input type="number" id="pred-vol" class="form-control" min="0" max="100000" value="1200" required style="margin-bottom: 8px;">
+                        <input type="range" id="pred-vol-range" min="0" max="10000" value="1200" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+                    <div class="btn-row" id="pred-submit-row">
+                        <button type="submit" id="predictor-submit-btn" class="btn btn-primary">Predict Score</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="predictor-results" class="result-box" style="margin-top:24px;">
+                <!-- Single Scenario Result UI -->
+                <div class="prediction-results" id="single-scenario-results" style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+                    <div class="viral-gauge-card">
+                        <div class="gauge-title">Predicted Score</div>
+                        <div class="gauge-val" id="pred-score-value">0/100</div>
+                        <div class="gauge-prob" id="pred-prob-value">Viral Probability: 0%</div>
+                        <span class="badge-risk risk-steady" id="pred-risk-badge">-</span>
+                    </div>
+                    
+                    <!-- Strategic Verdict Card -->
+                    <div class="glass-card" style="background: rgba(255,255,255,0.25); padding: 20px; display: flex; flex-direction: column; justify-content: center; border-left: 4px solid var(--primary); text-align: left; height: 100%;">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--text-main); font-weight: 700;"><i class="fa-solid fa-circle-info text-primary"></i> Strategic Verdict</h4>
+                        <p id="pred-verdict-text" style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5; margin-bottom: 0;">Select or predict a score to get the investment recommendation.</p>
+                    </div>
+                </div>
+
+                <!-- Compare Scenario Result UI -->
+                <div class="prediction-results" id="compare-scenario-results" style="display: none; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="glass-card" style="background: rgba(255,255,255,0.25); padding: 20px; border-left: 4px solid var(--primary); text-align: left;">
+                        <h4 style="font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 12px; font-weight: 700;"><i class="fa-solid fa-cube text-primary"></i> Scenario A</h4>
+                        <div class="gauge-val" id="pred-score-value-a" style="font-size: 2.2rem; margin-bottom: 4px; font-weight: 800;">0/100</div>
+                        <div id="pred-prob-value-a" style="font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">Viral Probability: 0%</div>
+                        <span class="badge-risk risk-steady" id="pred-risk-badge-a" style="margin-bottom: 12px; display: inline-block;">-</span>
+                        <p id="pred-verdict-text-a" style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5; margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px;">Verdict A...</p>
+                    </div>
+
+                    <div class="glass-card" style="background: rgba(255,255,255,0.25); padding: 20px; border-left: 4px solid var(--secondary); text-align: left;">
+                        <h4 style="font-size: 1.1rem; color: var(--secondary); margin-bottom: 12px; font-weight: 700;"><i class="fa-solid fa-cube text-secondary"></i> Scenario B</h4>
+                        <div class="gauge-val" id="pred-score-value-b" style="font-size: 2.2rem; margin-bottom: 4px; font-weight: 800;">0/100</div>
+                        <div id="pred-prob-value-b" style="font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">Viral Probability: 0%</div>
+                        <span class="badge-risk risk-steady" id="pred-risk-badge-b" style="margin-bottom: 12px; display: inline-block;">-</span>
+                        <p id="pred-verdict-text-b" style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5; margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px;">Verdict B...</p>
+                    </div>
+                </div>
+
+                <!-- Combined Chart Card -->
+                <div class="glass-card" style="background:rgba(255,255,255,0.25); margin-top:20px; padding: 20px;">
+                    <h4 style="font-size:0.95rem; margin-bottom:10px; font-weight: 700;"><i class="fa-solid fa-chart-simple text-primary"></i> Factor Scale Comparison Analysis</h4>
+                    <div style="height:220px; position:relative;">
+                        <canvas id="engagementChartCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+    <!-- Link frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

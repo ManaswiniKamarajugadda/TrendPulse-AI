@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - AI Copywriter</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: var(--transition-smooth);
+        }
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .copy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .copy-btn {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-dark);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body id="content-page">
+
+    <!-- Ambient Background blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard">Hub</a></li>
+                <li><a href="/monitor">Trend Scout</a></li>
+                <li><a href="/predictor">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content" class="active">Copywriter</a></li>
+                <li><a href="/alerts">Alerts</a></li>
+                <li><a href="/history">History</a></li>
+            </ul>
+            <div class="user-profile-nav">
+                <span class="user-badge"><i class="fa-solid fa-user-astronaut"></i> {{ username }}</span>
+                <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="glass-card" style="margin-bottom: 40px;">
+            <h2><i class="fa-solid fa-wand-magic-sparkles text-primary"></i> AI Copywriter & Marketing Campaign Assistant</h2>
+            <p style="margin-bottom:24px;">Enter any target keyword or trend topic to prompt AI Content Agents to draft specific blog ideas, YouTube titles, LinkedIn updates, Instagram captions, and strategic campaigns.</p>
+            
+            <form id="content-generator-form">
+                <div style="display:flex; gap:16px;">
+                    <div class="form-group" style="flex:1; margin-bottom:0;">
+                        <input type="text" id="content-topic-input" class="form-control" placeholder="Enter target keyword/topic (e.g. AI Coding Agents, Sustainable Fashion)" required>
+                    </div>
+                    <button type="submit" id="content-submit-btn" class="btn btn-primary">Generate Campaigns</button>
+                </div>
+            </form>
+
+            <div id="content-recommendations-results" class="result-box" style="margin-top: 30px;">
+                <h4 style="margin-bottom:15px;"><i class="fa-solid fa-folder-open text-secondary"></i> Campaign Assets Package</h4>
+                
+                <div class="content-rec-grid" id="content-rec-grid-container">
+                    <!-- Populated dynamically by script.js -->
+                    <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+                        Awaiting your keyword input...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+    <!-- Link frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

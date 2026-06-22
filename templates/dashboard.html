@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - Command Center</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 220px;
+        }
+        .tool-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tool-card p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        .tool-card-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .tool-card-btn {
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+        .tool-card:hover .tool-card-btn {
+            color: var(--primary-dark);
+            transform: translateX(4px);
+        }
+        .dashboard-sections-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .recent-table th, .recent-table td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.9rem;
+        }
+        .recent-table th {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        .recent-table td {
+            color: var(--text-main);
+        }
+        .recent-table tr:hover td {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: var(--transition-smooth);
+        }
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body id="dashboard-page">
+
+    <!-- Ambient Background blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard" class="active">Hub</a></li>
+                <li><a href="/monitor">Trend Scout</a></li>
+                <li><a href="/predictor">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content">Copywriter</a></li>
+                <li><a href="/alerts">Alerts</a></li>
+                <li><a href="/history">History</a></li>
+            </ul>
+            <div class="user-profile-nav">
+                <span class="user-badge"><i class="fa-solid fa-user-astronaut"></i> {{ username }}</span>
+                <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- 1. Metrics Bar -->
+        <div class="stats-grid">
+            <div class="glass-card stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-satellite"></i></div>
+                <div class="stat-info">
+                    <h3>Total Trends Scouted</h3>
+                    <div class="stat-value" id="stat-total-trends">--</div>
+                </div>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+                <div class="stat-info">
+                    <h3>Average Viral Score</h3>
+                    <div class="stat-value" id="stat-avg-score">--</div>
+                </div>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3>Trending Growth</h3>
+                    <div class="stat-value" id="stat-avg-growth">--</div>
+                </div>
+            </div>
+            <div class="glass-card stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-network-wired"></i></div>
+                <div class="stat-info">
+                    <h3>Active AI Agents</h3>
+                    <div class="stat-value" id="stat-active-agents">5 Running</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="font-size: 1.8rem; margin-bottom: 24px;">Analytics Tools</h2>
+
+        <!-- 2. Command Hub Grid -->
+        <div class="nav-grid">
+            
+            <!-- Tool 1: Trend Scout -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-magnifying-glass-chart text-primary"></i> Trend Scout</h2>
+                    <p>Deploy AI agents to monitor social forums, calculate sentiments, and plot future polynomial growth curves.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/monitor" class="tool-card-btn">Deploy Scout <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Tool 2: Custom Predictor -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-calculator text-primary"></i> Virality Predictor</h2>
+                    <p>Simulate custom metric sets directly against the Random Forest Regressor to verify virality score scaling.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/predictor" class="tool-card-btn">Open Simulator <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Tool 3: Competitor Tracker -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-eye text-primary"></i> Competitor Audit</h2>
+                    <p>Audit competitor engagement rates, identify their top topics, and generate Groq-driven strategic B2B reports.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/competitors" class="tool-card-btn">Analyze Competitors <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Tool 4: AI Copywriter -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-wand-magic-sparkles text-primary"></i> AI Copywriter</h2>
+                    <p>Brainstorm video title assets, draft professional LinkedIn updates, and write high-converting copy packages.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/content" class="tool-card-btn">Write Copy <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Tool 5: TrendGPT Chat -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-comments text-primary"></i> TrendGPT Chat</h2>
+                    <p>Converse with a RAG-enhanced AI assistant connected directly to your active trend database.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/chat" class="tool-card-btn">Consult Chatbot <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Tool 6: Scouting History -->
+            <div class="glass-card tool-card">
+                <div>
+                    <h2><i class="fa-solid fa-history text-primary"></i> Scout History</h2>
+                    <p>Review and search the database of all keyword sweeps, viral estimations, and forecasts compiled by your agents.</p>
+                </div>
+                <div class="tool-card-footer">
+                    <a href="/history" class="tool-card-btn">Browse Database <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. Bottom Columns -->
+        <div class="dashboard-sections-grid">
+            
+            <!-- Left Column: Recent Scouting Hits -->
+            <div class="glass-card">
+                <h2><i class="fa-solid fa-list-check text-primary"></i> Recent Scouting Hits</h2>
+                <p style="margin-bottom: 15px;">Latest keywords evaluated by scouting agents.</p>
+                
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Category</th>
+                            <th>Platform</th>
+                            <th>Growth</th>
+                            <th>Score</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-recent-hits">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);">
+                                Loading recent runs...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Right Column: Emerging High-Virality Alerts -->
+            <div class="glass-card" style="display: flex; flex-direction: column; gap: 16px;">
+                <h2><i class="fa-solid fa-triangle-exclamation text-warning"></i> Virality Alerts</h2>
+                <p>High-virality opportunity alerts broadcasted by agent telemetry.</p>
+                
+                <div id="alert-deck-container" style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Populated dynamically by script.js -->
+                    <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                        Loading alerts...
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+    <!-- Link frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

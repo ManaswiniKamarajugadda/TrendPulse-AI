@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse AI - Trend Scout & Forecaster</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: var(--transition-smooth);
+        }
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body id="monitor-page">
+
+    <!-- Ambient Background blobs -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-bolt-lightning"></i> TrendPulse AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard">Hub</a></li>
+                <li><a href="/monitor" class="active">Trend Scout</a></li>
+                <li><a href="/predictor">Predictor</a></li>
+                <li><a href="/competitors">Competitors</a></li>
+                <li><a href="/content">Copywriter</a></li>
+                <li><a href="/alerts">Alerts</a></li>
+                <li><a href="/history">History</a></li>
+            </ul>
+            <div class="user-profile-nav">
+                <span class="user-badge"><i class="fa-solid fa-user-astronaut"></i> {{ username }}</span>
+                <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="glass-card" style="margin-bottom: 40px;">
+            <h2><i class="fa-solid fa-magnifying-glass-chart text-primary"></i> Deploy Trend Scout Agent</h2>
+            <p style="margin-bottom:24px;">Configure your target keyword and deploy agents to compile online mentions, analyze sentiments, and generate forecasts.</p>
+            
+            <form id="trend-monitor-form">
+                <div class="monitor-form-grid">
+                    <div class="form-group">
+                        <label for="monitor-topic">Topic / Keyword</label>
+                        <input type="text" id="monitor-topic" class="form-control" placeholder="e.g. AI Agents, Virtual Try-On, DeFi 3.0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="monitor-category">Topic Category</label>
+                        <select id="monitor-category" class="form-control">
+                            <option value="AI">Artificial Intelligence</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Fashion">Fashion</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Entertainment">Entertainment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="monitor-platform">Target Platform Source</label>
+                        <select id="monitor-platform" class="form-control">
+                            <option value="Reddit">Reddit Forum Threads</option>
+                            <option value="YouTube">YouTube Metadata</option>
+                            <option value="News">Global News Feeds</option>
+                            <option value="Blogs">Technical Blogs</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:flex-end;">
+                        <button type="submit" id="monitor-submit-btn" class="btn btn-primary" style="width:100%;">
+                            Analyze Trend
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- TELEMETRY RESULTS (Hidden until submitted) -->
+            <div id="monitoring-results" class="result-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; padding-bottom:15px; border-bottom:1px solid rgba(0,0,0,0.05);">
+                    <div>
+                        <h3 id="output-topic" style="font-size:1.8rem; color:var(--primary-dark);">-</h3>
+                        <p>Telemetry results &bull; Growth: <span id="output-growth" style="font-weight:700; color:var(--primary);">+0%</span></p>
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="badge-risk risk-hot" id="output-risk">🔥 Highly Viral</span>
+                        <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-top:4px;" id="output-status">Emerging Trend</div>
+                    </div>
+                </div>
+
+                <!-- Sub-Section grid for Sentiment and Forecasting -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-bottom: 30px;">
+                    
+                    <!-- SENTIMENT ANALYSIS ENGINE -->
+                    <div class="glass-card" style="background:rgba(255,255,255,0.25);">
+                        <h4><i class="fa-solid fa-face-smile text-success"></i> Sentiment Analytics</h4>
+                        <p style="font-size:0.85rem; margin-bottom:15px;">Audience emotional breakdown collected from online discussions.</p>
+                        
+                        <div class="sentiment-grid">
+                            <div style="height:140px; position:relative;">
+                                <canvas id="sentimentChartCanvas"></canvas>
+                            </div>
+                            <div class="sentiment-breakdown">
+                                <div class="sentiment-bar-wrapper">
+                                    <div class="sentiment-bar-label">
+                                        <span>Positive</span>
+                                        <span id="senti-val-pos">0%</span>
+                                    </div>
+                                    <div class="sentiment-bar-outer">
+                                        <div class="sentiment-bar-inner pos" id="senti-bar-pos" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="sentiment-bar-wrapper">
+                                    <div class="sentiment-bar-label">
+                                        <span>Neutral</span>
+                                        <span id="senti-val-neu">0%</span>
+                                    </div>
+                                    <div class="sentiment-bar-outer">
+                                        <div class="sentiment-bar-inner neu" id="senti-bar-neu" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="sentiment-bar-wrapper">
+                                    <div class="sentiment-bar-label">
+                                        <span>Negative</span>
+                                        <span id="senti-val-neg">0%</span>
+                                    </div>
+                                    <div class="sentiment-bar-outer">
+                                        <div class="sentiment-bar-inner neg" id="senti-bar-neg" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sentiment-explanation-box" id="senti-explanation">
+                            <strong>AI Market Intelligence Analyst:</strong> "Waiting for telemetry sweep..."
+                        </div>
+                    </div>
+
+                    <!-- TREND FORECASTING ENGINE -->
+                    <div class="glass-card" style="background:rgba(255,255,255,0.25);">
+                        <h4><i class="fa-solid fa-chart-line text-primary"></i> Trend Forecasting Curve</h4>
+                        <p style="font-size:0.85rem; margin-bottom:15px;">Calculated polynomial trajectory forecast for the next 12 months.</p>
+                        
+                        <div class="forecast-stats-grid">
+                            <div class="forecast-stat">
+                                <div class="forecast-stat-label">Expected Peak</div>
+                                <div class="forecast-stat-val text-primary" id="forecast-peak-time">-</div>
+                            </div>
+                            <div class="forecast-stat">
+                                <div class="forecast-stat-label">Peak Score</div>
+                                <div class="forecast-stat-val" id="forecast-peak-score">0/100</div>
+                            </div>
+                        </div>
+                        
+                        <div style="height:140px; position:relative;">
+                            <canvas id="forecastChartCanvas"></canvas>
+                        </div>
+                        <div style="font-size:0.8rem; text-align:center; color:var(--text-muted); margin-top:10px;">
+                            Estimated active lifespan: <span id="forecast-lifetime" style="font-weight:700;">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI CONTENT RECOMMENDATION ENGINE -->
+                <div id="content-recommendations-results" style="display:none; border-top: 1px dashed rgba(0,0,0,0.1); padding-top:24px;">
+                    <h4 style="margin-bottom:15px;"><i class="fa-solid fa-wand-magic-sparkles text-secondary"></i> AI-Generated Content Campaigns</h4>
+                    <p style="font-size:0.85rem; margin-bottom:20px;">AI Content Agents drafting targeted multichannel content for this trend.</p>
+                    
+                    <div class="content-rec-grid" id="content-rec-grid-container">
+                        <!-- Populated dynamically by script.js -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2026 TrendPulse AI. All rights reserved. Powered by Advanced Groq LLM & Scikit-learn.</p>
+    </footer>
+
+    <!-- Link frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
